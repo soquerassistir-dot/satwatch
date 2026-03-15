@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>S@tWatch</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+<div class="logo">S@tWatch</div>
+</header>
+
+<div style="max-width:900px;margin:auto;padding:20px">
+
+<video id="player" controls style="width:100%"></video>
+
+<h2 id="title"></h2>
+
+<div>
+👍 <span id="likes"></span> |
+👁 <span id="views"></span>
+</div>
+
+<button onclick="like()">Like</button>
+
+<h3>Comentários</h3>
+
+<input id="commentText">
+<button onclick="comment()">Enviar</button>
+
+<div id="comments"></div>
+
+</div>
+
+<script>
+
+const params=new URLSearchParams(location.search)
+const id=params.get("id")
+
+async function load(){
+
+let res=await fetch("/video/"+id)
+let v=await res.json()
+
+player.src="/videos/"+v.file
+
+title.innerText=v.title
+
+likes.innerText=v.likes
+views.innerText=v.views
+
+comments.innerHTML=""
+
+v.comments.forEach(c=>{
+
+let div=document.createElement("div")
+div.innerText=c.text
+
+comments.appendChild(div)
+
+})
+
+}
+
+async function like(){
+
+await fetch("/like/"+id,{method:"POST"})
+
+load()
+
+}
+
+async function comment(){
+
+let text=document.getElementById("commentText").value
+
+await fetch("/comment/"+id,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({text})
+})
+
+commentText.value=""
+
+load()
+
+}
+
+load()
+
+</script>
+
+</body>
+</html>
